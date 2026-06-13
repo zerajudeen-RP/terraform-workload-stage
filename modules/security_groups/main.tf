@@ -3,10 +3,10 @@
 # Workload-account security groups
 ###############################################################
 
-# App tier — accepts HTTPS from the hub ingress VPC ALB
+# App tier - accepts HTTPS from the hub ingress VPC ALB
 resource "aws_security_group" "app" {
   name        = "${var.name}-${var.environment}-workload-app-sg"
-  description = "App tier — inbound from hub ALB, outbound to data tier and internet via TGW"
+  description = "App tier - inbound from hub ALB, outbound via TGW"
   vpc_id      = var.vpc_id
 
   ingress {
@@ -25,7 +25,6 @@ resource "aws_security_group" "app" {
     description = "HTTP from hub ingress VPC ALB"
   }
 
-  # Allow internal VPC traffic (app → data, app → app)
   ingress {
     from_port   = 0
     to_port     = 0
@@ -47,10 +46,10 @@ resource "aws_security_group" "app" {
   })
 }
 
-# Data tier — accepts only from app SG
+# Data tier - accepts only from app SG
 resource "aws_security_group" "data" {
   name        = "${var.name}-${var.environment}-workload-data-sg"
-  description = "Data tier — inbound only from app security group"
+  description = "Data tier - inbound only from app security group"
   vpc_id      = var.vpc_id
 
   ingress {

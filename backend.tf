@@ -6,7 +6,7 @@
 
 terraform {
   backend "s3" {
-    bucket = "mct-au-terraform-state-test"        # update with your bucket name
+    bucket = "mct-au-terraform-state-workload"        # update with your bucket name
     key    = "stage/workload/terraform.tfstate"
     region = "ap-southeast-2"
     #encrypt        = true

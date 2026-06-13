@@ -140,3 +140,9 @@ variable "flow_log_retention_days" {
   type        = number
   default     = 30
 }
+
+variable "enable_flow_logs" {
+  description = "Enable VPC flow logs. Requires iam:CreateRole on the Terraform role. Set false if using a restricted SSO role."
+  type        = bool
+  default     = false
+}

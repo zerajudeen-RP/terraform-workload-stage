@@ -59,11 +59,6 @@ variable "tgw_id" {
   type        = string
 }
 
-variable "tgw_spoke_rt_id" {
-  description = "TGW spoke route table ID — this VPC attachment associates to it"
-  type        = string
-}
-
 variable "hub_cidrs" {
   description = "List of hub VPC CIDRs (endpoints, ingress, inspect) — used for route table entries back to hub"
   type        = list(string)
@@ -79,6 +74,12 @@ variable "flow_log_retention_days" {
   description = "VPC Flow Log CloudWatch retention in days"
   type        = number
   default     = 30
+}
+
+variable "enable_flow_logs" {
+  description = "Set false if the Terraform role lacks iam:CreateRole. Flow logs can be enabled later once IAM permissions are granted."
+  type        = bool
+  default     = false
 }
 
 variable "tags" {

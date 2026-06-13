@@ -208,6 +208,12 @@ resource "aws_route_table_association" "tgw" {
 
 ###############################################################
 # TGW Attachment
+#
+# The workload account creates the attachment only.
+# Route table association and propagation CANNOT be done from
+# the workload account — the spoke route table lives in the
+# hub account. Those operations are handled by the hub repo's
+# tgw_spoke_attachments module after this attachment ID is known.
 ###############################################################
 resource "aws_ec2_transit_gateway_vpc_attachment" "this" {
   transit_gateway_id                              = var.tgw_id
@@ -221,22 +227,12 @@ resource "aws_ec2_transit_gateway_vpc_attachment" "this" {
   })
 }
 
-# Associate to spoke RT — hub routes return traffic here
-resource "aws_ec2_transit_gateway_route_table_association" "spoke" {
-  transit_gateway_attachment_id  = aws_ec2_transit_gateway_vpc_attachment.this.id
-  transit_gateway_route_table_id = var.tgw_spoke_rt_id
-}
-
-# Propagate this VPC CIDR into spoke RT so hub knows how to return traffic
-resource "aws_ec2_transit_gateway_route_table_propagation" "spoke" {
-  transit_gateway_attachment_id  = aws_ec2_transit_gateway_vpc_attachment.this.id
-  transit_gateway_route_table_id = var.tgw_spoke_rt_id
-}
-
 ###############################################################
-# VPC Flow Logs → CloudWatch
+# VPC Flow Logs (optional — requires iam:CreateRole permission)
+# Set enable_flow_logs = false if the SSO role lacks IAM perms.
 ###############################################################
 resource "aws_cloudwatch_log_group" "flow" {
+  count             = var.enable_flow_logs ? 1 : 0
   name              = "/aws/vpc/flowlogs/${var.name}-${var.environment}-workload"
   retention_in_days = var.flow_log_retention_days
 
@@ -246,7 +242,8 @@ resource "aws_cloudwatch_log_group" "flow" {
 }
 
 resource "aws_iam_role" "flow_log" {
-  name = "${var.name}-${var.environment}-workload-flow-log-role"
+  count = var.enable_flow_logs ? 1 : 0
+  name  = "${var.name}-${var.environment}-workload-flow-log-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -261,8 +258,9 @@ resource "aws_iam_role" "flow_log" {
 }
 
 resource "aws_iam_role_policy" "flow_log" {
-  name = "${var.name}-${var.environment}-workload-flow-log-policy"
-  role = aws_iam_role.flow_log.id
+  count = var.enable_flow_logs ? 1 : 0
+  name  = "${var.name}-${var.environment}-workload-flow-log-policy"
+  role  = aws_iam_role.flow_log[0].id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -281,10 +279,11 @@ resource "aws_iam_role_policy" "flow_log" {
 }
 
 resource "aws_flow_log" "this" {
+  count           = var.enable_flow_logs ? 1 : 0
   vpc_id          = aws_vpc.this.id
   traffic_type    = "ALL"
-  iam_role_arn    = aws_iam_role.flow_log.arn
-  log_destination = aws_cloudwatch_log_group.flow.arn
+  iam_role_arn    = aws_iam_role.flow_log[0].arn
+  log_destination = aws_cloudwatch_log_group.flow[0].arn
 
   tags = merge(var.tags, {
     Name = "${var.name}-${var.environment}-workload-flow-log"

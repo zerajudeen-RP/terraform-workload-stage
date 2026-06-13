@@ -45,5 +45,5 @@ output "private_zone_id" {
 }
 
 output "flow_log_group_name" {
-  value = aws_cloudwatch_log_group.flow.name
+  value = var.enable_flow_logs ? aws_cloudwatch_log_group.flow[0].name : null
 }

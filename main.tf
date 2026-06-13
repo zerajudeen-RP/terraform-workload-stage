@@ -72,9 +72,10 @@ module "workload_vpc" {
   data_subnet_newbits    = var.data_subnet_newbits
   tgw_subnet_newbits     = var.tgw_subnet_newbits
 
-  # TGW from hub
-  tgw_id          = data.terraform_remote_state.hub.outputs.tgw_id
-  tgw_spoke_rt_id = data.terraform_remote_state.hub.outputs.tgw_spoke_route_table_id
+  # TGW from hub — workload account only creates the attachment.
+  # RT association + propagation are handled by the hub account
+  # via the tgw_spoke_attachments step after this attachment is accepted.
+  tgw_id = data.terraform_remote_state.hub.outputs.tgw_id
 
   # Hub CIDRs the workload needs to reach (endpoints VPC, ingress VPC, inspect VPC)
   hub_cidrs = [
@@ -83,6 +84,7 @@ module "workload_vpc" {
     data.terraform_remote_state.hub.outputs.inspect_vpc_cidr,
   ]
 
+  enable_flow_logs        = var.enable_flow_logs
   flow_log_retention_days = var.flow_log_retention_days
   private_zone_name       = var.private_zone_name
 

@@ -53,6 +53,7 @@ tgw_subnet_newbits     = 6   # /21 + 6 = /27 per AZ  (32 IPs)
 ###############################################################
 private_zone_name       = "stage.mct-au.internal"
 flow_log_retention_days = 30
+enable_flow_logs        = false  # set true once iam:CreateRole is granted to the Terraform role
 
 ###############################################################
 # ALB target registration
